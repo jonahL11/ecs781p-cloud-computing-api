@@ -38,6 +38,7 @@ class Roles(db.Model):
     Related to UserRoles
     """
 
+    # TODO We need a way to initialize all roles we want to have, user, admin, etc.
     __tablename__ = "roles"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     role_name: Mapped[str] = mapped_column(db.String(255), unique=True, nullable=False)
@@ -97,8 +98,8 @@ class Papers(db.Model):
     def __repr__(self):
         return f"<Paper {self.id}>"
 
-    papers_authors: Mapped[list[PapersAuthors]] = relationship(back_populates="users")
-    users_favorites: Mapped[list[UserFavorites]] = relationship(back_populates="users")
+    papers_authors: Mapped[list[PapersAuthors]] = relationship(back_populates="papers")
+    user_favorites: Mapped[list[UserFavorites]] = relationship(back_populates="papers")
 
 
 class Authors(db.Model):
