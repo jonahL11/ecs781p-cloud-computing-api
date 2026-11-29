@@ -10,7 +10,7 @@ class User(db.Model):
     Attributes:
         id: primary key, autincremented integer
         email: string
-        fullname: string
+        username: string
         password: string
     Related to UserRoles and UserFavorites
     """
@@ -18,7 +18,7 @@ class User(db.Model):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     email: Mapped[str] = mapped_column(db.String(255), unique=True, nullable=False)
-    fullname: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    username: Mapped[str] = mapped_column(db.String(255), nullable=False)
     # Needs to be hashed + salted
     password: Mapped[str] = mapped_column(db.String(255), nullable=False)
 
