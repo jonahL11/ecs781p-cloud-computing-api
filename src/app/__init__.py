@@ -5,6 +5,7 @@ from app import models as models
 from app import routes
 from config import Config
 
+from .auth import bp_auth
 from .extensions import db
 
 SCHEMA_LOCK_NAME = "paperquery_schema_init"
@@ -52,5 +53,6 @@ def create_app() -> Flask:
     with app.app_context():
         init_schema()
         routes.register_routes(app)
+        app.register_blueprint(bp_auth)
 
     return app
