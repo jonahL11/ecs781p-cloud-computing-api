@@ -12,7 +12,7 @@ def hello_world():
         full_name = f"{first_name} {last_name}"
         email = request.form.get("email")
         pw = request.form.get("pw")
-        user = User(fullname=full_name, email=email, password=pw)
+        user = User(username=full_name, email=email, password=pw)
         db.session.add(user)
         db.session.commit()
         return f"Your name is {first_name} {last_name}"
