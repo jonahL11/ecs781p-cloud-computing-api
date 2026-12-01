@@ -68,4 +68,4 @@ class Config:
         DB_NAME = "database.db"
         SQLALCHEMY_DATABASE_URI = get_db_url(DB_DRIVER, DB_NAME)
     # secret key for JWT passed on deployment
-    FLASK_SECRET_KEY = os.environ.get("FLASK_SECRET_KEY")
+    SECRET_KEY = os.environ.get("FLASK_SECRET_KEY")
