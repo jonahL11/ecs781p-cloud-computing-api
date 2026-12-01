@@ -1,16 +1,81 @@
 import string
+from datetime import UTC, datetime, timedelta
+from functools import wraps
 
-from flask import Blueprint, current_app, jsonify, request
+import jwt
+from flask import Blueprint, current_app, jsonify, render_template, request
 from pydantic import BaseModel, EmailStr, Field, ValidationError, field_validator
 from sqlalchemy.exc import IntegrityError
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db
 from .models import Roles, User, UserRoles
 
+ENCRYPTION_ALGO = "HS256"
+JWT_EXPIRATION_DELTA_HRS = 2
 
-def authenticate(username, password):
-    pass
+
+# jwt secret keys can be gotten from app config app.config['SECRET_KEY']
+def create_token(user: str) -> str:
+    """
+    Generate a token. Can be passed to user for session management.
+    :param user: user id in db
+    :return: symmetric jwt token encoded with HS256
+    """
+    time_now = datetime.now(tz=UTC)
+    payload = {
+        "sub": user,  # subject claim
+        # 2 hours of time to use app before requiring new authentication
+        "exp": time_now + timedelta(hours=JWT_EXPIRATION_DELTA_HRS),  # expiration claim
+        "iat": time_now,  # creation timestamp claim
+    }
+    key = current_app.config["SECRET_KEY"]
+    algorithm = ENCRYPTION_ALGO
+    token = jwt.encode(payload, key, algorithm)
+    return token
+
+
+def needs_token(f):
+    """
+    Decorator for views that checks that the token is valid. Adapted from https://www.geeksforgeeks.org/python/using-jwt-for-user-authentication-in-flask/
+    Decorates normal BPs and routes that require initial check.
+    :param f: function
+    """
+
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        """
+        :param args: *args
+        :param kwargs: **kwargs
+        :return: current authenticated user, *args, **kwargs
+        """
+        # frontend used authorization HTTP header with bearer token
+        auth_header = request.headers["Authorization"]
+        if not auth_header:
+            return jsonify({"message": "no authorization header"}), 401
+        try:
+            token = auth_header.split(" ")[1]
+        except IndexError:
+            return jsonify({"message": "token required"}), 401
+        if not token:
+            return jsonify({"message": "token required"}), 401
+        try:
+            payload = jwt.decode(
+                token,
+                current_app.config["SECRET_KEY"],
+                algorithms=[ENCRYPTION_ALGO],
+                options={"require": ["exp", "sub"], "verify_exp": True},
+            )
+            user = payload["sub"]
+            auth_user = User.query.filter_by(id=user).first()
+        except jwt.ExpiredSignatureError:
+            return jsonify({"message": "token expired"}), 401
+        except jwt.InvalidTokenError:
+            return jsonify({"message": "invalid token"}), 401
+        return f(auth_user, *args, **kwargs)
+
+    # needs token needs to return function to call on decoration
+    return decorated
 
 
 class AuthValidator(BaseModel):
@@ -50,13 +115,12 @@ bp_auth = Blueprint("auth", __name__)
 
 
 @bp_auth.post("/api/signup")
-def get_signup():
-    # body provided by frontend
-    # username
-    # email
-    # password
-    # We need to provide a session token. frontend waits for it ONLY on 201
-    # We need to add password validation (defined initially in validate.js)
+def post_signup():
+    # When a user wants to signup they need to add their info
+    # username, email, password
+    # We then have to add a new user if all reequirements are met
+    # password strength, email formatting, ... (frontend checks too, but pure API calls circumvent)
+    # frontend expects session token, which is then used in Authorization Header
 
     # First step, validate and extract body variables
     try:
@@ -104,12 +168,55 @@ def get_signup():
         ), 400
 
     db.session.commit()
-    # TODO implement session token handling!!!
+    token = create_token(str(user_id))
+    # no need to render dashboard template, JS handles that
     return jsonify(
-        token="abc",
+        token=token,
         user={
             "id": user_id,
             "username": username,
             "email": email,
         },
     ), 201
+
+
+@bp_auth.get("/api/signup")
+def get_signup():
+    return render_template("signup.html")
+
+
+@bp_auth.post("/api/login")
+def post_login():
+    json_payload = request.get_json()
+    try:
+        email = json_payload["email"]
+        password = json_payload["password"]
+    except KeyError:
+        return jsonify({"message": "login credentials required"}), 401
+
+    # get user by email, if not there return early
+    user = User.query.filter_by(email=email).first()
+    if not user:
+        return jsonify({"message": "login credentials invalid"}), 401
+    # if password doesnt match return early
+    user_hash_password = user.password
+    if not check_password_hash(user_hash_password, password):
+        return jsonify({"message": "login credentials invalid"}), 401
+
+    # user there and password correct
+    user_id = user.id
+    token = create_token(user.id)
+
+    return jsonify(
+        token=token,
+        user={
+            "id": user_id,
+            # "username": username,
+            "email": email,
+        },
+    ), 200
+
+
+@bp_auth.get("/api/login")
+def get_login():
+    return render_template("login.html")
