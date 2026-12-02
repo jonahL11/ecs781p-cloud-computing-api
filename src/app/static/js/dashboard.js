@@ -1,6 +1,6 @@
 async function loadPapers(query = "") {
     const list = document.getElementById("paper-list");
-  
+
     try {
       // e.g. "/api/papers?q=cloud". URLSearchParams safely encodes spaces and symbols.
       const url = "/api/papers?" + new URLSearchParams({ q: query });
@@ -9,7 +9,7 @@ async function loadPapers(query = "") {
         throw new Error("Request failed (" + response.status + ")");
       }
       const data = await response.json();
-  
+
       list.innerHTML = "";
       if (data.items.length === 0) {
         list.innerHTML = '<li class="empty">No papers match your search.</li>';
@@ -22,7 +22,7 @@ async function loadPapers(query = "") {
       list.innerHTML = "<li>Couldn't load papers: " + error.message + "</li>";
     }
   }
-  
+
   // Build one <li> for a paper.
   function paperItem(paper) {
     const li = document.createElement("li");
@@ -31,13 +31,13 @@ async function loadPapers(query = "") {
     const title = document.createElement("strong");
     title.className = "paper-title";
     title.textContent = paper.title;
-  
+
     const details = document.createElement("div");
     details.className = "paper-meta";
     details.textContent =
       [paper.authors.join(", "), paper.venue, paper.year].filter(Boolean).join(" · ") +
       " · Cited by " + paper.citations.toLocaleString();
-  
+
     li.appendChild(title);
     li.appendChild(details);
     return li;
@@ -50,7 +50,7 @@ async function loadPapers(query = "") {
       timer = setTimeout(() => fn(...args), ms);
     };
   }
-  
+
 const searchInput = document.getElementById("search-input");
 searchInput.addEventListener("input", debounce(() => {
   loadPapers(searchInput.value.trim());
@@ -112,8 +112,8 @@ const sidebar = document.getElementById("sidebar");
 const overlay = document.getElementById("overlay");
 
 function openSidebar() {
-  sidebar.classList.add("open"); 
-  overlay.classList.add("show");    
+  sidebar.classList.add("open");
+  overlay.classList.add("show");
 }
 
 function closeSidebar() {

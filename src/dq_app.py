@@ -1,3 +1,8 @@
+# TODO extract some non-existent endpoints/core-logic from this file
+# will be split up into blueprints like auth and favorites
+# this file WILL NOT be used further, just base for some functions
+# ALL blueprints are registered in src/app/__init__.py
+# App be run and initialized ONLY from src/run.py
 """
 dq_app.py - Entry point for the full Daily Query frontend.
 

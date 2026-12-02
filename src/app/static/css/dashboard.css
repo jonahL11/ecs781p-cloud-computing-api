@@ -1,7 +1,7 @@
 /* dashboard.css - Styles for the dashboard page. */
 
 
-  /*Colours*/ 
+  /*Colours*/
   :root {
     --bg: #f6f5f1;
     --surface: #ffffff;
@@ -13,7 +13,7 @@
     --font-body: "Inter", system-ui, sans-serif;
     --font-head: "Source Serif 4", Georgia, serif;
   }
-  
+
   /* Dark mode */
   @media (prefers-color-scheme: dark) {
     :root {
@@ -26,21 +26,21 @@
       --green: #6fcf97;
     }
   }
-  
+
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
     font: 15px/1.5 var(--font-body);
   }
-  
+
   h1, h2 { font-family: var(--font-head); font-weight: 600; margin: 0 0 8px; }
   h1 { font-size: 2rem; }
   .muted { color: var(--muted); margin-top: 0; }
-  
+
   /* Centre content */
   .main { max-width: 900px; margin: 0 auto; padding: 32px 20px; }
-  
+
   /* White card around list */
   .panel {
     background: var(--surface);
@@ -49,12 +49,12 @@
     padding: 20px;
     margin-top: 24px;
   }
-  
+
   /* add a line between papers */
   .paper-list { list-style: none; margin: 0; padding: 0; }
   .paper { padding: 14px 0; border-bottom: 1px solid var(--border); }
   .paper:last-child { border-bottom: 0; }
-  
+
   .paper-title {
     display: block;
     font-family: var(--font-head);
@@ -74,7 +74,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
-} 
+}
 .search:focus { outline: none; border-color: var(--accent); }
 
 .empty { color: var(--muted); padding: 20px 0; text-align: center; }
@@ -117,10 +117,10 @@
   position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
   width: 240px; padding: 24px 16px;
   background: var(--surface); border-right: 1px solid var(--border);
-  transform: translateX(-100%);  
-  transition: transform 0.25s ease; 
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
 }
-.sidebar.open { transform: translateX(0); } 
+.sidebar.open { transform: translateX(0); }
 
 .brand {
   font-family: var(--font-head); font-size: 1.3rem; font-weight: 600;
@@ -139,7 +139,7 @@
 .overlay {
   position: fixed; inset: 0; z-index: 40;
   background: rgba(0, 0, 0, 0.4);
-  opacity: 0; pointer-events: none; 
+  opacity: 0; pointer-events: none;
   transition: opacity 0.25s ease;
 }
 .overlay.show { opacity: 1; pointer-events: auto; }

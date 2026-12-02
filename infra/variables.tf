@@ -55,3 +55,9 @@ variable "domain-name" {
   description = "Domain under which the app is supposed to be available. Needed for SSL cert"
   sensitive = false
 }
+
+variable "flask-secret-key" {
+  type = string
+  description = "Secret key used for JWT authentication"
+  sensitive = true
+}

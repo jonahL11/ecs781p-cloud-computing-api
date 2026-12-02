@@ -221,6 +221,7 @@ __marimo__/
 
 # Database
 *.db
+instance/
 
 # Local .terraform directories
 .terraform/
@@ -265,6 +266,8 @@ terraform.rc
 # *.dot
 
 *.tfplan
+
+#Apple hidden files
 .venv/
 __pycache__/
 *.pyc

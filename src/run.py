@@ -1,24 +1,9 @@
-from flask import Flask, jsonify, request, render_template
-from auth import authenticate
-from mock_api import mock_api
-import socket
+from app import create_app
 
-app = Flask(__name__)
-app.register_blueprint(mock_api)
-
-
+"""
 #TODO FE: Signup/Login Forms
 #TODO BE: Signup/Login handling, DB interaction (local/dev DB like SQLite + Cloud DB)
 #TODO infra: K8s cluster + Cloud DB
-@app.route('/', methods=['GET','POST'])
-def hello_world():
-    #Testing HTML forms
-    if request.method == "POST":
-        first_name = request.form.get("fname")
-        last_name = request.form.get("lname")
-        return f"Your name is {first_name} {last_name}"
-    return render_template("form.html")
-
 @app.route('/signup', methods=['GET'])
 def get_signup():
     # Get signup page
@@ -66,10 +51,10 @@ def dashboard():
 # else allow entry of new password
 # PUT new password to user id i.e. email/username
 # route "/user/<user-id>
+"""
 
-@app.route('/api/health', methods=['GET'])
-def health():
-    return jsonify({"status":"ok","served_by": socket.gethostname()})
+app = create_app()
 
-if __name__ == '__main__':
+if __name__ == "__main__":
+    # TODO this should probably be with WSGI as recommended by Flask
     app.run(host="0.0.0.0", port=5050)

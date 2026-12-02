@@ -88,6 +88,17 @@ resource "kubernetes_manifest" "frontend-config" {
   }
 }
 
+# dont want to expose the flask secret key, so we handle it as such
+resource "kubernetes_secret_v1" "flask-secret-key" {
+  metadata {
+    name      = "kubernetes-secret-flask-secret-key"
+    namespace = "default"
+  }
+  data = {
+    flask-secret-key = var.flask-secret-key
+  }
+}
+
 # This defines a k8s workload, i.e. container(s) that is supposed to run
 # deployment ensures enough/not too many replicas of pods run
 resource "kubernetes_deployment_v1" "app" {
@@ -148,7 +159,23 @@ resource "kubernetes_deployment_v1" "app" {
               }
             }
           }
-
+          env {
+            name = "DB_DIALECT"
+            value = "mysql"
+          }
+          env {
+            name = "DB_NAME"
+            value = "main"
+          }
+          env {
+            name = "FLASK_SECRET_KEY"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret_v1.flask-secret-key.metadata[0].name
+                key = "flask-secret-key"
+              }
+            }
+          }
           security_context {
             allow_privilege_escalation = false
             privileged                 = false
