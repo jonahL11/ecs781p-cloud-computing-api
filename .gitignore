@@ -268,4 +268,7 @@ terraform.rc
 *.tfplan
 
 #Apple hidden files
+.venv/
+__pycache__/
+*.pyc
 .DS_Store

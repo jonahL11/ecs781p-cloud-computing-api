@@ -39,6 +39,11 @@ def post_login():
     authenticate(username, pw)
     pass
 
+@app.route('/dashboard', methods=['GET'])
+def dashboard():
+    # Show the dashboard page.
+    return render_template("dashboard.html")
+
 # Forget password
 # Enter email
 # check if exists
