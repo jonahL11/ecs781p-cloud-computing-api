@@ -1,3 +1,7 @@
+# TODO extract some non-existent endpoints/core-logic from this file
+# will be split up into blueprints like auth and favorites
+# this file WILL NOT be used further, just base for some functions
+# ALL blueprints are registered in src/app/__init__.py
 """
 dq_api.py - A stand-in REST API so the frontend can be built and tested
 before the real backend, database and Kubernetes setup are finished.
@@ -37,32 +41,71 @@ dq_api = Blueprint("dq_api", __name__, url_prefix="/api")
 # One admin account is created up front so the user-management screens can
 # be tried straight away. Log in with  admin / admin123.
 USERS = {
-    1: {"id": 1, "username": "admin", "email": "admin@dailyquery.dev",
-        "role": "admin", "password_hash": generate_password_hash("admin123")},
+    1: {
+        "id": 1,
+        "username": "admin",
+        "email": "admin@dailyquery.dev",
+        "role": "admin",
+        "password_hash": generate_password_hash("admin123"),
+    },
 }
 next_user_id = 2
 
-TOKENS = {}      # session token -> user id
-FAVORITES = {}   # user id -> {paperId: paper dict}
+TOKENS = {}  # session token -> user id
+FAVORITES = {}  # user id -> {paperId: paper dict}
 
 # Used when Semantic Scholar can't be reached (no internet, rate limit, etc.)
 # so the search page always has something to show during development.
 SAMPLE_PAPERS = [
-    {"paperId": "gfs2003", "title": "The Google File System",
-     "authors": [{"name": "S. Ghemawat"}, {"name": "H. Gobioff"}, {"name": "S. Leung"}],
-     "year": 2003, "venue": "SOSP", "citationCount": 9000, "url": None},
-    {"paperId": "mapreduce2004", "title": "MapReduce: Simplified Data Processing on Large Clusters",
-     "authors": [{"name": "J. Dean"}, {"name": "S. Ghemawat"}],
-     "year": 2004, "venue": "OSDI", "citationCount": 25000, "url": None},
-    {"paperId": "borg2016", "title": "Borg, Omega, and Kubernetes",
-     "authors": [{"name": "B. Burns"}, {"name": "B. Grant"}],
-     "year": 2016, "venue": "ACM Queue", "citationCount": 1400, "url": None},
-    {"paperId": "dynamo2007", "title": "Dynamo: Amazon's Highly Available Key-value Store",
-     "authors": [{"name": "G. DeCandia"}, {"name": "D. Hastorun"}],
-     "year": 2007, "venue": "SOSP", "citationCount": 7000, "url": None},
-    {"paperId": "bigtable2006", "title": "Bigtable: A Distributed Storage System for Structured Data",
-     "authors": [{"name": "F. Chang"}, {"name": "J. Dean"}],
-     "year": 2006, "venue": "OSDI", "citationCount": 8000, "url": None},
+    {
+        "paperId": "gfs2003",
+        "title": "The Google File System",
+        "authors": [
+            {"name": "S. Ghemawat"},
+            {"name": "H. Gobioff"},
+            {"name": "S. Leung"},
+        ],
+        "year": 2003,
+        "venue": "SOSP",
+        "citationCount": 9000,
+        "url": None,
+    },
+    {
+        "paperId": "mapreduce2004",
+        "title": "MapReduce: Simplified Data Processing on Large Clusters",
+        "authors": [{"name": "J. Dean"}, {"name": "S. Ghemawat"}],
+        "year": 2004,
+        "venue": "OSDI",
+        "citationCount": 25000,
+        "url": None,
+    },
+    {
+        "paperId": "borg2016",
+        "title": "Borg, Omega, and Kubernetes",
+        "authors": [{"name": "B. Burns"}, {"name": "B. Grant"}],
+        "year": 2016,
+        "venue": "ACM Queue",
+        "citationCount": 1400,
+        "url": None,
+    },
+    {
+        "paperId": "dynamo2007",
+        "title": "Dynamo: Amazon's Highly Available Key-value Store",
+        "authors": [{"name": "G. DeCandia"}, {"name": "D. Hastorun"}],
+        "year": 2007,
+        "venue": "SOSP",
+        "citationCount": 7000,
+        "url": None,
+    },
+    {
+        "paperId": "bigtable2006",
+        "title": "Bigtable: A Distributed Storage System for Structured Data",
+        "authors": [{"name": "F. Chang"}, {"name": "J. Dean"}],
+        "year": 2006,
+        "venue": "OSDI",
+        "citationCount": 8000,
+        "url": None,
+    },
 ]
 
 SEMSCHOLAR_URL = "https://api.semanticscholar.org/graph/v1/paper/search"
@@ -72,6 +115,7 @@ SEMSCHOLAR_FIELDS = "title,authors,year,venue,citationCount,url"
 # ---------------------------------------------------------------------------
 # Small helpers
 # ---------------------------------------------------------------------------
+
 
 def public_user(user):
     """Never send the password hash back to the browser."""
@@ -95,6 +139,7 @@ def login_required(fn):
     sends, looks up who it belongs to and puts them in g.user.
     Rejects the request with 401 if the token is missing or unknown.
     """
+
     @wraps(fn)
     def wrapper(*args, **kwargs):
         header = request.headers.get("Authorization", "")
@@ -105,23 +150,27 @@ def login_required(fn):
         g.user = USERS[user_id]
         g.token = token
         return fn(*args, **kwargs)
+
     return wrapper
 
 
 def admin_required(fn):
     """Same as login_required, but the user must also be an admin."""
+
     @wraps(fn)
     @login_required
     def wrapper(*args, **kwargs):
         if g.user["role"] != "admin":
             return error("Admins only.", 403)
         return fn(*args, **kwargs)
+
     return wrapper
 
 
 def can_access(user_id):
     """A user can see/edit their own account; an admin can see/edit anyone's."""
     return g.user["role"] == "admin" or g.user["id"] == user_id
+
 
 # ---------------------------------------------------------------------------
 # Validation rules
@@ -130,9 +179,9 @@ def can_access(user_id):
 # matching numbers in static/js/api.js (the Validate object) as well, so the
 # browser shows the same rules the server enforces.
 
-USERNAME_MIN = 3          # shortest allowed username
-USERNAME_MAX = 20         # longest allowed username
-PASSWORD_MIN = 8          # shortest allowed password
+USERNAME_MIN = 3  # shortest allowed username
+USERNAME_MAX = 20  # longest allowed username
+PASSWORD_MIN = 8  # shortest allowed password
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -177,13 +226,16 @@ def validate_password(password, username=""):
 
 
 def username_taken(username, ignore_id=None):
-    return any(u["username"].lower() == username.lower() and u["id"] != ignore_id
-               for u in USERS.values())
+    return any(
+        u["username"].lower() == username.lower() and u["id"] != ignore_id
+        for u in USERS.values()
+    )
 
 
 # ---------------------------------------------------------------------------
 # Login / Signup
 # ---------------------------------------------------------------------------
+
 
 @dq_api.post("/signup")
 def signup():
@@ -194,16 +246,24 @@ def signup():
     email = str(body.get("email", "")).strip()
     password = str(body.get("password", ""))
 
-        # Check each field in turn and stop at the first problem.
-    problem = (validate_username(username) or validate_email(email)
-               or validate_password(password, username))
+    # Check each field in turn and stop at the first problem.
+    problem = (
+        validate_username(username)
+        or validate_email(email)
+        or validate_password(password, username)
+    )
     if problem:
         return error(problem, 400)
     if username_taken(username):
         return error("That username is already taken.", 409)
 
-    user = {"id": next_user_id, "username": username, "email": email,
-            "role": "user", "password_hash": generate_password_hash(password)}
+    user = {
+        "id": next_user_id,
+        "username": username,
+        "email": email,
+        "role": "user",
+        "password_hash": generate_password_hash(password),
+    }
     USERS[user["id"]] = user
     next_user_id += 1
     return jsonify(new_session(user)), 201
@@ -216,8 +276,9 @@ def login():
     username = str(body.get("username", "")).strip()
     password = str(body.get("password", ""))
 
-    user = next((u for u in USERS.values()
-                 if u["username"].lower() == username.lower()), None)
+    user = next(
+        (u for u in USERS.values() if u["username"].lower() == username.lower()), None
+    )
     # Same message for "no such user" and "wrong password" so we don't leak
     # which usernames exist.
     if not user or not check_password_hash(user["password_hash"], password):
@@ -236,6 +297,7 @@ def logout():
 # Searching (forwarded to Semantic Scholar)
 # ---------------------------------------------------------------------------
 
+
 @dq_api.get("/search")
 @login_required
 def search():
@@ -248,26 +310,38 @@ def search():
     if not q:
         return jsonify({"items": [], "total": 0, "source": "none"})
 
-    params = urllib.parse.urlencode({"query": q, "limit": 20, "fields": SEMSCHOLAR_FIELDS})
+    params = urllib.parse.urlencode(
+        {"query": q, "limit": 20, "fields": SEMSCHOLAR_FIELDS}
+    )
     try:
         with urllib.request.urlopen(f"{SEMSCHOLAR_URL}?{params}", timeout=6) as resp:
             data = json.load(resp)
         items = data.get("data", [])
-        return jsonify({"items": items, "total": data.get("total", len(items)),
-                        "source": "semanticscholar"})
+        return jsonify(
+            {
+                "items": items,
+                "total": data.get("total", len(items)),
+                "source": "semanticscholar",
+            }
+        )
     except Exception:
         # Offline, rate-limited (Semantic Scholar returns 429 quite often
         # without an API key) or any other problem: use the sample data.
         ql = q.lower()
-        items = [p for p in SAMPLE_PAPERS
-                 if ql in p["title"].lower() or ql in p["venue"].lower()
-                 or any(ql in a["name"].lower() for a in p["authors"])]
+        items = [
+            p
+            for p in SAMPLE_PAPERS
+            if ql in p["title"].lower()
+            or ql in p["venue"].lower()
+            or any(ql in a["name"].lower() for a in p["authors"])
+        ]
         return jsonify({"items": items, "total": len(items), "source": "sample"})
 
 
 # ---------------------------------------------------------------------------
 # Favourites (saved per user)
 # ---------------------------------------------------------------------------
+
 
 @dq_api.get("/favorites")
 @login_required
@@ -302,6 +376,7 @@ def remove_favorite(paper_id):
 # ---------------------------------------------------------------------------
 # User management
 # ---------------------------------------------------------------------------
+
 
 @dq_api.get("/users")
 @admin_required
@@ -351,11 +426,16 @@ def update_user(user_id):
         if not check_password_hash(user["password_hash"], current_password):
             return error("Your current password is incorrect.", 400)
         if check_password_hash(user["password_hash"], password):
-            return error("Your new password must be different from your current one.", 400)
+            return error(
+                "Your new password must be different from your current one.", 400
+            )
 
         # Same rules as signup. The password is optional here (blank = keep it).
-    problem = (validate_username(username) or validate_email(email)
-               or (validate_password(password, username) if password else None))
+    problem = (
+        validate_username(username)
+        or validate_email(email)
+        or (validate_password(password, username) if password else None)
+    )
     if problem:
         return error(problem, 400)
     if username_taken(username, ignore_id=user_id):
@@ -372,7 +452,9 @@ def update_user(user_id):
         updated["password_hash"] = generate_password_hash(password)
         # Log this user out everywhere else (other browsers, phones), but keep
         # the session that made the change.
-        for token in [t for t, uid in TOKENS.items() if uid == user_id and t != g.token]:
+        for token in [
+            t for t, uid in TOKENS.items() if uid == user_id and t != g.token
+        ]:
             del TOKENS[token]
     USERS[user_id] = updated
     return jsonify(public_user(updated))
