@@ -1,4 +1,13 @@
+import socket
+
+from flask import Flask, jsonify
+
 from app import create_app
+from mock_api import mock_api
+
+app = Flask(__name__)
+app.register_blueprint(mock_api)
+
 
 """
 #TODO FE: Signup/Login Forms
@@ -39,6 +48,11 @@ def post_login():
     authenticate(username, pw)
     pass
 
+@app.route('/dashboard', methods=['GET'])
+def dashboard():
+    # Show the dashboard page.
+    return render_template("dashboard.html")
+
 # Forget password
 # Enter email
 # check if exists
@@ -52,4 +66,13 @@ app = create_app()
 
 if __name__ == "__main__":
     # TODO this should probably be with WSGI as recommended by Flask
+    app.run(host="0.0.0.0", port=5050)
+
+
+@app.route("/api/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok", "served_by": socket.gethostname()})
+
+
+if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5050)
