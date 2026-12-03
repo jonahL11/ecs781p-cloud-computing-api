@@ -7,6 +7,8 @@ from config import Config
 
 from .auth import bp_auth
 from .extensions import db
+from .favourites import bp as favourites_bp
+from .users import bp as users_bp
 
 SCHEMA_LOCK_NAME = "paperquery_schema_init"
 SCHEMA_LOCK_TIMEOUT_S = 60
@@ -19,7 +21,7 @@ def init_schema():
     No need to lock for sqlite connections
     """
     with db.engine.connect() as conn:
-        # sqlite has no locks, but also not required in dev
+        
         if conn.dialect.name == "sqlite":
             db.metadata.create_all(bind=conn)
             conn.commit()
@@ -34,7 +36,7 @@ def init_schema():
         try:
             db.metadata.create_all(bind=conn)
         finally:
-            # the lock can be released, as DDL has either failed or succeeded
+            
             conn.execute(text("SELECT RELEASE_LOCK(:name)"), {"name": SCHEMA_LOCK_NAME})
             conn.commit()
 
@@ -54,5 +56,7 @@ def create_app() -> Flask:
         init_schema()
         routes.register_routes(app)
         app.register_blueprint(bp_auth)
+        app.register_blueprint(favourites_bp)
+        app.register_blueprint(users_bp)
 
     return app
