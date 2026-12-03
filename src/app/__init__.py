@@ -1,3 +1,5 @@
+import logging
+
 from flask import Flask
 from sqlalchemy import text
 
@@ -7,6 +9,7 @@ from config import Config
 
 from .auth import bp_auth
 from .extensions import db
+from .seed import register_seed_cli
 
 SCHEMA_LOCK_NAME = "paperquery_schema_init"
 SCHEMA_LOCK_TIMEOUT_S = 60
@@ -49,8 +52,9 @@ def create_app() -> Flask:
     app.config.from_object(Config)
     # uses SQLAlchemy method init_app not the one in database.py
     db.init_app(app)
-
+    app.logger.setLevel(logging.INFO)
     with app.app_context():
+        register_seed_cli()
         init_schema()
         routes.register_routes(app)
         app.register_blueprint(bp_auth)
