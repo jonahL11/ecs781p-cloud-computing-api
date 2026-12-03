@@ -31,6 +31,7 @@ resource "google_sql_database" "main" {
 resource "google_sql_user" "app-user" {
   project = var.project-id
   name     = "${var.app-name}-user"
+  host = "%" #allow this user to connect from all locations
   instance = google_sql_database_instance.db_instance.name
   password = var.db-password
 }
@@ -53,7 +54,7 @@ resource "google_project_iam_member" "cloudsql_client" {
 resource "google_service_account_iam_member" "workload_identity_binding" {
   service_account_id = google_service_account.cloudsql_proxy_gsa.name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "serviceAccount:${var.project-id}.svc.id.goog[default/my-app-ksa]"
+  member             = "serviceAccount:${var.project-id}.svc.id.goog[${kubernetes_service_account_v1.app-ksa.metadata[0].namespace}/${kubernetes_service_account_v1.app-ksa.metadata[0].name}]"
 }
 
 resource "kubernetes_service_account_v1" "app-ksa" {
