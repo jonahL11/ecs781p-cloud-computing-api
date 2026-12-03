@@ -224,7 +224,7 @@ resource "kubernetes_deployment_v1" "app" {
 
           args = [
             "--structured-logs",
-            "--port=5432",
+            "--port=3306",
             google_sql_database_instance.db_instance.connection_name
           ]
 
