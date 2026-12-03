@@ -61,3 +61,21 @@ variable "flask-secret-key" {
   description = "Secret key used for JWT authentication"
   sensitive = true
 }
+
+variable "admin_seed_email" {
+  type = string
+  description = "admin users email"
+  sensitive = true
+}
+
+variable "admin_seed_password" {
+  type = string
+  description = "admin users password"
+  sensitive = true
+}
+
+variable "enable_admin_seed_job" {
+  type = bool
+  description = "trigger the seeding process"
+  default = true
+}

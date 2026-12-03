@@ -99,6 +99,17 @@ resource "kubernetes_secret_v1" "flask-secret-key" {
   }
 }
 
+resource "kubernetes_secret_v1" "admin-seed-credentials" {
+  metadata {
+    name = "${var.app-name}-admin-seed-credentials"
+  }
+
+  data = {
+    admin_email    = var.admin_seed_email
+    admin_password = var.admin_seed_password
+  }
+}
+
 # This defines a k8s workload, i.e. container(s) that is supposed to run
 # deployment ensures enough/not too many replicas of pods run
 resource "kubernetes_deployment_v1" "app" {
