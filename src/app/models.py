@@ -18,7 +18,7 @@ class User(db.Model):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     email: Mapped[str] = mapped_column(db.String(255), unique=True, nullable=False)
-    username: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    username: Mapped[str] = mapped_column(db.String(255), unique=True, nullable=False)
     # Needs to be hashed + salted
     password: Mapped[str] = mapped_column(db.String(255), nullable=False)
 
@@ -93,11 +93,9 @@ class Papers(db.Model):
 
     __tablename__ = "papers"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    # Papers come from Semantic Scholar search results, so we look them up by Semantic Scholar's own ID. 
-    #Search results don't include an abstract, date or DOI. Which means those are optional.
-    s2_paper_id: Mapped[str] = mapped_column(
-        db.String(64), unique=True, nullable=False
-    )
+    # Papers come from Semantic Scholar search results, so we look them up by Semantic Scholar's own ID.
+    # Search results don't include an abstract, date or DOI. Which means those are optional.
+    s2_paper_id: Mapped[str] = mapped_column(db.String(64), unique=True, nullable=False)
     title: Mapped[str] = mapped_column(db.String(255), nullable=False)
     year: Mapped[int | None] = mapped_column(db.Integer, nullable=True)
     venue: Mapped[str | None] = mapped_column(db.String(255), nullable=True)
