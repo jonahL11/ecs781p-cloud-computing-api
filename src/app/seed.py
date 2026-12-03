@@ -84,6 +84,7 @@ def seed_admins(admin_email, admin_password, admin_username="admin"):
     return
 
 
+# This command is used to seed the database on infra provisioning in a k8s job found in /infra/
 @click.command("seed")
 @with_appcontext
 def seed_db():
