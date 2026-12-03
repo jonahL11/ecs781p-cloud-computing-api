@@ -7,6 +7,8 @@ from config import Config
 
 from .auth import bp_auth
 from .extensions import db
+from .search import bp_search
+
 
 SCHEMA_LOCK_NAME = "paperquery_schema_init"
 SCHEMA_LOCK_TIMEOUT_S = 60
@@ -54,5 +56,6 @@ def create_app() -> Flask:
         init_schema()
         routes.register_routes(app)
         app.register_blueprint(bp_auth)
+        app.register_blueprint(bp_search)
 
     return app
