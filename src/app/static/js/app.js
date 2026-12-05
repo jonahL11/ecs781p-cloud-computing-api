@@ -26,6 +26,20 @@ function renderWhoAmI() {
 }
 renderWhoAmI();
 
+
+// Greeting at the top of the search page: "Good evening, username" plus today's date.
+function renderGreeting() {
+  const hour = new Date().getHours();
+  const partOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+  const name = Session.user()?.username;
+  document.getElementById("greeting").textContent =
+    "Good " + partOfDay + (name ? ", " + name : "");
+  document.getElementById("today").textContent = new Date().toLocaleDateString("en-GB", {
+    weekday: "long", day: "numeric", month: "long",
+  });
+}
+renderGreeting();
+
 document.getElementById("logout-btn").addEventListener("click", async () => {
   // Tell the server to forget the token, but log out locally even if that
   // call fails - the user clicked "Log out" and expects to be logged out.

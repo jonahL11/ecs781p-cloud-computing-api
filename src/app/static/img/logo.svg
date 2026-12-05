@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Paper Query logo">
+  <rect width="32" height="32" rx="8" fill="#2563eb"/>
+  <path d="M9 7h9l5 5v8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M18 7v5h5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M9 7v18h6" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12.5 14h6M12.5 18h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="21" cy="22" r="3.6" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M23.7 24.7 26 27" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

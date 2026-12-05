@@ -8,6 +8,7 @@ from config import Config
 
 from .auth import bp_auth
 from .extensions import db
+from .search import bp_search
 from .seed import register_seed_cli
 
 
@@ -26,5 +27,6 @@ def create_app() -> Flask:
         register_seed_cli()
         routes.register_routes(app)
         app.register_blueprint(bp_auth)
+        app.register_blueprint(bp_search)
 
     return app

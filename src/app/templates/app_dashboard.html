@@ -15,7 +15,7 @@
 <!-- Top bar: menu button (small screens), brand, who's logged in, log out. -->
 <header class="topbar">
   <button class="menu-btn" id="menu-btn" aria-label="Open menu">☰</button>
-  <div class="brand">Daily Query</div>
+  <div class="brand"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" class="logo" width="28" height="28">Paper Query</div>
   <div class="topbar-user">
     <span id="whoami" class="muted"></span>
     <button class="btn btn-small" id="logout-btn">Log out</button>
@@ -24,7 +24,7 @@
 
 <!-- Sidebar: slides in on phones, always visible on wide screens. -->
 <aside class="sidebar" id="sidebar">
-  <div class="brand sidebar-brand">Daily Query</div>
+  <div class="brand sidebar-brand"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" class="logo" width="28" height="28">Paper Query</div>
   <nav class="nav">
     <button class="nav-item active" data-view="search">Search</button>
     <button class="nav-item" data-view="library">My library</button>
@@ -39,8 +39,9 @@
 
   <!-- ===== Search ===== -->
   <section class="view" id="search-view">
-    <h1>Find papers</h1>
-    <p class="muted">Search millions of papers through Semantic Scholar.</p>
+    <p class="eyebrow" id="today"></p>
+    <h1 id="greeting">Welcome back</h1>
+    <p class="muted">What would you like to read today? Search millions of papers through Semantic Scholar and OpenAlex.</p>
     <input type="search" id="search-input" class="search"
            placeholder="Search titles, authors, topics…" autocomplete="off">
     <div class="panel">

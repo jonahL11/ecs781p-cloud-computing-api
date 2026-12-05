@@ -72,7 +72,7 @@ async function api(path, { method = "GET", body } = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(data?.error || `Request failed (${response.status})`);
+    throw new Error(data?.error || data?.message || `Request failed (${response.status})`);
   }
   return data;
 }
