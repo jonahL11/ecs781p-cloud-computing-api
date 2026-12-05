@@ -187,6 +187,12 @@ resource "kubernetes_deployment_v1" "app" {
               }
             }
           }
+          resources {
+            requests = {
+              cpu    = "200m"
+              memory = "256Mi"
+            }
+          }
           security_context {
             allow_privilege_escalation = false
             privileged                 = false
@@ -466,6 +472,11 @@ resource "kubernetes_job_v1" "seed" {
 
   lifecycle {
     replace_triggered_by = [kubernetes_secret_v1.db-user-credentials]
+  }
+
+  timeouts {
+    create = "10m"
+    update = "10m"
   }
 
   depends_on = [
