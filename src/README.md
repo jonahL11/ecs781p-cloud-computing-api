@@ -1,4 +1,4 @@
-# Daily Query – frontend
+# Paper Query – frontend
 
 ## Run it
 ```bash

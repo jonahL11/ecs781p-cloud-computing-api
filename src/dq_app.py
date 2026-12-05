@@ -4,7 +4,7 @@
 # ALL blueprints are registered in src/app/__init__.py
 # App be run and initialized ONLY from src/run.py
 """
-dq_app.py - Entry point for the full Daily Query frontend.
+dq_app.py - Entry point for the full Paper Query frontend.
 
 This is kept separate from the team's app.py on purpose, so nobody's
 original files are changed. Run this one with:  python dq_app.py
