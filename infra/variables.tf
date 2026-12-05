@@ -12,8 +12,14 @@ variable "deployment-region" {
 }
 
 // Database Information
-variable "db-password" {
+variable "db-admin-password" {
   description = "root Db password, must be secure! Set in environment variables"
+  type        = string
+  sensitive   = true
+}
+
+variable "db-user-password" {
+  description = "Service db account, must be secure! Set in environment variables"
   type        = string
   sensitive   = true
 }
@@ -60,4 +66,22 @@ variable "flask-secret-key" {
   type = string
   description = "Secret key used for JWT authentication"
   sensitive = true
+}
+
+variable "api-admin-seed-email" {
+  type = string
+  description = "admin users email"
+  sensitive = true
+}
+
+variable "api-admin-seed-password" {
+  type = string
+  description = "admin users password"
+  sensitive = true
+}
+
+variable "enable_admin_seed_job" {
+  type = bool
+  description = "trigger the seeding process"
+  default = true
 }

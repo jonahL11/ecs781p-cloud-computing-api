@@ -7,8 +7,10 @@ COPY . /app
 WORKDIR /app
 
 # set up venv and make it discoverable
-RUN uv sync
+RUN uv sync --no-dev
 ENV PATH="/app/.venv/bin:$PATH"
+ENV PYTHONPATH="/app/src"
+ENV FLASK_APP="app:create_app"
 
 EXPOSE 5050
-CMD ["python" , "src/app.py"]
+CMD ["uv", "run", "--no-sync", "python", "src/run.py"]

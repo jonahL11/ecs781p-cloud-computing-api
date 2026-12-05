@@ -27,12 +27,14 @@ resource "google_sql_database" "main" {
   name     = "main"
 }
 
-# add a db user with which the app can auth
-resource "google_sql_user" "app-user" {
+# add an admin db user that can seed the database
+# no app 'service' user as this resource automatically grants cloudsqlsuperuser
+resource "google_sql_user" "app-admin" {
   project = var.project-id
-  name     = "${var.app-name}-user"
+  name     = "${var.app-name}-admin"
+  host = "%" #allow this user to connect from all locations
   instance = google_sql_database_instance.db_instance.name
-  password = var.db-password
+  password = var.db-admin-password
 }
 
 # creates a service account to interact with cloud sql proxy sidecar
@@ -53,7 +55,7 @@ resource "google_project_iam_member" "cloudsql_client" {
 resource "google_service_account_iam_member" "workload_identity_binding" {
   service_account_id = google_service_account.cloudsql_proxy_gsa.name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "serviceAccount:${var.project-id}.svc.id.goog[default/my-app-ksa]"
+  member             = "serviceAccount:${var.project-id}.svc.id.goog[${kubernetes_service_account_v1.app-ksa.metadata[0].namespace}/${kubernetes_service_account_v1.app-ksa.metadata[0].name}]"
 }
 
 resource "kubernetes_service_account_v1" "app-ksa" {
@@ -65,15 +67,32 @@ resource "kubernetes_service_account_v1" "app-ksa" {
     }
   }
 }
-# make db password availale for kubernetes serrvice account
-resource "kubernetes_secret_v1" "db-credentials" {
+
+locals {
+  # dynamic username that can be passed to both app deployment and seeding jobs
+  db-app-user = "${var.app-name}-user"
+}
+# make db creds availale for kubernetes service account
+resource "kubernetes_secret_v1" "db-user-credentials" {
   metadata {
-    name      = "kubernetes-secret-db-credentials"
+    name      = "kubernetes-secret-db-user-credentials"
     namespace = "default"
   }
   data = {
-    username = google_sql_user.app-user.name
-    password = var.db-password
+    username = local.db-app-user
+    password = var.db-user-password
+    database = google_sql_database.main.name
+  }
+}
+
+resource "kubernetes_secret_v1" "db-admin-credentials" {
+  metadata {
+    name      = "kubernetes-secret-db-admin-credentials"
+    namespace = "default"
+  }
+  data = {
+    username = google_sql_user.app-admin.name
+    password = var.db-admin-password
     database = google_sql_database.main.name
   }
 }
