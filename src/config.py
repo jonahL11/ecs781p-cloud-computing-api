@@ -67,5 +67,8 @@ class Config:
         DB_DRIVER = DB_DIALECT
         DB_NAME = "database.db"
         SQLALCHEMY_DATABASE_URI = get_db_url(DB_DRIVER, DB_NAME)
-    # secret key for JWT passed on deployment
-    SECRET_KEY = os.environ.get("FLASK_SECRET_KEY")
+        # secret key for JWT passed on deployment. Locally (SQLite) a fixed
+    # development key is used, so `uv run python run.py` just works.
+    SECRET_KEY = os.environ.get("FLASK_SECRET_KEY") or (
+        "local-dev-only-secret-key" if DB_DIALECT == "sqlite" else None
+    )
