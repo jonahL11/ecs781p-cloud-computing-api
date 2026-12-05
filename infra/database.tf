@@ -32,7 +32,7 @@ resource "google_sql_database" "main" {
 resource "google_sql_user" "app-admin" {
   project = var.project-id
   name     = "${var.app-name}-admin"
-  host = "cloudsqlproxy~%" #allow this user to connect from all locations
+  host = "%" #allow this user to connect from all locations
   instance = google_sql_database_instance.db_instance.name
   password = var.db-admin-password
 }
