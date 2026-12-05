@@ -10,7 +10,7 @@
   --border: #e2dfd6;
   --text: #1d1c1a;
   --muted: #6b6860;
-  --accent: #1f4e8c;
+  --accent: #2563eb;
   --green: #1e7a46;
   --danger: #c0392b;
   --star: #d4a017;
@@ -28,7 +28,7 @@
     --border: #34332f;
     --text: #ecebe6;
     --muted: #a19e95;
-    --accent: #7fa9e6;
+    --accent: #6ea8fe;
     --green: #6fcf97;
     --danger: #e5534b;
     --star: #f2c94c;
@@ -68,7 +68,12 @@ a { color: var(--accent); }
 .topbar-user { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .topbar-user .muted { margin: 0; font-size: 0.9rem; }
 
-.brand { font-family: var(--font-head); font-size: 1.3rem; font-weight: 600; }
+.brand {
+  font-family: var(--font-head); font-size: 1.3rem; font-weight: 600;
+  display: flex; align-items: center; gap: 10px;  
+}
+.logo { flex: none; display: block; }
+.brand-lg .logo { width: 36px; height: 36px; }   
 .brand-lg { font-size: 1.8rem; margin-bottom: 4px; }
 
 .menu-btn {
