@@ -98,10 +98,10 @@ if (loginForm) {
   // On the login page we only check that something was typed. We don't show
   // the signup rules here - that would give hints to someone guessing.
   const loginChecks = {
-    username: (f) => (f.username.value.trim() ? "" : "Please enter your username."),
+    email: (f) => (f.email.value.trim() ? "" : "Please enter your email."),
     password: (f) => (f.password.value ? "" : "Please enter your password."),
   };
-  loginForm.username.addEventListener("input", () => setFieldError(loginForm, "username", ""));
+  loginForm.email.addEventListener("input", () => setFieldError(loginForm, "email", ""));
   loginForm.password.addEventListener("input", () => setFieldError(loginForm, "password", ""));
 
   loginForm.addEventListener("submit", (event) => {
@@ -109,10 +109,10 @@ if (loginForm) {
     clearAllErrors(loginForm);
     if (!showAllErrors(loginForm, loginChecks)) return;
 
-    const username = loginForm.username.value.trim();
+    const email = loginForm.email.value.trim();
     const password = loginForm.password.value;
     submitWith(loginForm, async () => {
-      const data = await api("/api/login", { method: "POST", body: { username, password } });
+      const data = await api("/api/login", { method: "POST", body: { email, password } });
       Session.save(data.token, data.user);
       window.location.href = "/dashboard";
     });
