@@ -71,6 +71,7 @@ def create_app_user(
                 "password": app_user_password,
                 "host": app_user_host,
             }
+            conn.execute(text("DROP USER IF EXISTS :username@:host;"), parameters)
             conn.execute(
                 text(
                     "CREATE USER IF NOT EXISTS :username@:host IDENTIFIED BY :password"
@@ -80,11 +81,6 @@ def create_app_user(
             # when password changes on terraform apply
             conn.execute(
                 text("ALTER USER :username@:host IDENTIFIED BY :password"), parameters
-            )
-            # strip of any remaining priviliges
-            conn.execute(
-                text("REVOKE ALL PRIVILEGES, GRANT OPTION FROM :username@:host"),
-                parameters,
             )
             # reassign limited privileges on all app tables
             conn.execute(
@@ -169,7 +165,7 @@ def seed_db():
 
     app_user_username = os.environ.get("DB_SERVICE_USER_NAME")
     app_user_password = os.environ.get("DB_SERVICE_USER_PASSWORD")
-    app_user_host = "cloudsqlproxy~%"
+    app_user_host = "%"
     db_name = os.environ.get("DB_NAME")
     if not app_user_username or not app_user_password:
         raise click.ClickException("Must set all database app user credentials")
