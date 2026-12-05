@@ -157,7 +157,7 @@ def post_signup():
     # for that we need to lookup first the user ID and then also the role id for users
     db.session.flush()
     user_id = user.id
-    role_id = db.select(Roles.id).where(Roles.role_name == "user")
+    role_id = db.select(Roles.id).where(Roles.role_name == "user").scalar_subquery()
     try:
         db.session.add(UserRoles(user_id=user_id, role_id=role_id))
     except IntegrityError:
