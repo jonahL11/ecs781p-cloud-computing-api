@@ -260,7 +260,8 @@ resource "kubernetes_deployment_v1" "app" {
   }
   depends_on = [
     google_service_account_iam_member.workload_identity_binding,
-    google_project_iam_member.cloudsql_client
+    google_project_iam_member.cloudsql_client,
+    kubernetes_job_v1.seed
   ]
 }
 
@@ -458,6 +459,13 @@ resource "kubernetes_job_v1" "seed" {
         }
       }
     }
+  }
+  # we don't want any intermittent states to occur when app is deployed
+  # should ensure that the app user has least privileges
+  wait_for_completion = true
+
+  lifecycle {
+    replace_triggered_by = [kubernetes_secret_v1.db-user-credentials]
   }
 
   depends_on = [
