@@ -286,3 +286,13 @@ a.paper-title:hover { text-decoration: underline; }
 
 /* A heading and short note at the top of a form panel. */
 .panel h2 + .muted { margin-bottom: 16px; }
+
+
+/* ---------- Welcome header ---------- */
+/* Small capital-letter date above the greeting. */
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.75rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent);
+}
