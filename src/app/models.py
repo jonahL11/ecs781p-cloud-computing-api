@@ -18,7 +18,7 @@ class User(db.Model):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     email: Mapped[str] = mapped_column(db.String(255), unique=True, nullable=False)
-    username: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    username: Mapped[str] = mapped_column(db.String(255), unique=True, nullable=False)
     # Needs to be hashed + salted
     password: Mapped[str] = mapped_column(db.String(255), nullable=False)
 
@@ -38,7 +38,7 @@ class Roles(db.Model):
     Related to UserRoles
     """
 
-    # TODO We need a way to initialize all roles we want to have, user, admin, etc.
+    # TODO We need a way to initialise all roles we want to have, user, admin etc.
     __tablename__ = "roles"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     role_name: Mapped[str] = mapped_column(db.String(255), unique=True, nullable=False)
@@ -79,21 +79,33 @@ class Papers(db.Model):
     SQLAlchemy ORM Paper model
     Attributes:
         id: primary key, autincremented integer
+        s2_paper_id: string, the paper's Semantic Scholar ID ("paperId"), unique
         title: string
-        abstract: string
-        publication_date: string
-        doi: string (url)
+        year: integer, optional
+        venue: string, optional
+        citation_count: integer, optional
+        url: string, optional
+        abstract: string, optional
+        publication_date: string, optional
+        doi: string, optional
     Related to PapersAuthors and UsersFavorites
     """
 
     __tablename__ = "papers"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    # Papers come from Semantic Scholar search results, so we look them up by Semantic Scholar's own ID.
+    # Search results don't include an abstract, date or DOI. Which means those are optional.
+    s2_paper_id: Mapped[str] = mapped_column(db.String(64), unique=True, nullable=False)
     title: Mapped[str] = mapped_column(db.String(255), nullable=False)
-    abstract: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    year: Mapped[int | None] = mapped_column(db.Integer, nullable=True)
+    venue: Mapped[str | None] = mapped_column(db.String(255), nullable=True)
+    citation_count: Mapped[int | None] = mapped_column(db.Integer, nullable=True)
+    url: Mapped[str | None] = mapped_column(db.String(512), nullable=True)
+    abstract: Mapped[str | None] = mapped_column(db.String(255), nullable=True)
     # could also be explicit date with db.Date
-    publication_date: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    publication_date: Mapped[str | None] = mapped_column(db.String(255), nullable=True)
     # doi instead of url
-    doi: Mapped[str] = mapped_column(db.String(255), nullable=False)
+    doi: Mapped[str | None] = mapped_column(db.String(255), nullable=True)
 
     def __repr__(self):
         return f"<Paper {self.id}>"

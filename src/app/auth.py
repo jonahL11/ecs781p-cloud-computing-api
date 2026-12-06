@@ -10,6 +10,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db
 from .models import Roles, User, UserRoles
+from .utils import taken_by_someone_else
 
 ENCRYPTION_ALGO = "HS256"
 JWT_EXPIRATION_DELTA_HRS = 2
@@ -24,8 +25,7 @@ def create_token(user: str) -> str:
     """
     time_now = datetime.now(tz=UTC)
     payload = {
-        "sub": user,  # subject claim
-        # 2 hours of time to use app before requiring new authentication
+        "sub": user,  
         "exp": time_now + timedelta(hours=JWT_EXPIRATION_DELTA_HRS),  # expiration claim
         "iat": time_now,  # creation timestamp claim
     }
@@ -49,8 +49,8 @@ def needs_token(f):
         :param kwargs: **kwargs
         :return: current authenticated user, *args, **kwargs
         """
-        # frontend used authorization HTTP header with bearer token
-        auth_header = request.headers.get("Authorization", "")
+
+        auth_header = request.headers.get("Authorization")
         if not auth_header:
             return jsonify({"message": "no authorization header"}), 401
         try:
@@ -72,7 +72,7 @@ def needs_token(f):
             return jsonify({"message": "token expired"}), 401
         except jwt.InvalidTokenError:
             return jsonify({"message": "invalid token"}), 401
-        if auth_user is None:  # token is valid but the account no longer exists
+        if auth_user is None:
             return jsonify({"message": "user no longer exists"}), 401
         return f(auth_user, *args, **kwargs)
 
@@ -125,12 +125,6 @@ def role_name_of(user: User) -> str:
 
 @bp_auth.post("/api/signup")
 def post_signup():
-    # When a user wants to signup they need to add their info
-    # username, email, password
-    # We then have to add a new user if all reequirements are met
-    # password strength, email formatting, ... (frontend checks too, but pure API calls circumvent)
-    # frontend expects session token, which is then used in Authorization Header
-
     # First step, validate and extract body variables
     try:
         body = AuthValidator.model_validate(request.get_json())
@@ -148,26 +142,21 @@ def post_signup():
     email = body.email
 
     # hash password for further use
-
     hashed_password = generate_password_hash(password)
 
-    # write user and catch error if they already exist, i.e. pk constraint fails
+    # write user and catch error if they already exist
     user = User(username=username, email=email, password=hashed_password)
-    # The database only checks the unique email when the row is actually sent
-    # (flush), so the flush must be inside the try for the error to be caught.
-    try:
-        db.session.add(user)
-        db.session.flush()
-    except IntegrityError:
-        db.session.rollback()
-        current_app.logger.error("user already exists during signup")
+
+    if taken_by_someone_else(User.username, username, None, on_signup=True):
         return jsonify(
-            error="this email already has an account",
-            details="this email already has an account",
-        ), 400
-    # we don't commit transaction yet, as they crucially need a role assigned
-    # they also need an entry in the roles section as a user
-    # for that we need to lookup first the user ID and then also the role id for users
+            error="That username is already taken.",
+        ), 409
+    if taken_by_someone_else(User.email, email, None, on_signup=True):
+        return jsonify(
+            error="That email is already in use.",
+        ), 409
+    db.session.add(user)
+    db.session.flush()
     user_id = user.id
     role_id = db.select(Roles.id).where(Roles.role_name == "user").scalar_subquery()
     try:
@@ -177,11 +166,11 @@ def post_signup():
         return jsonify(
             error="user already has a role assignment, contact admin",
             details="contact support/admin",
-        ), 400
+        ), 409
 
     db.session.commit()
     token = create_token(str(user_id))
-    # no need to render dashboard template, JS handles that
+
     return jsonify(
         token=token,
         user={
@@ -217,7 +206,7 @@ def post_login():
     if not user or not check_password_hash(user.password, password):
         return jsonify(error="Those login details are incorrect"), 401
 
-    # PyJWT requires the subject ("sub") to be a string
+    # user and password correct
     token = create_token(str(user.id))
 
     return jsonify(
