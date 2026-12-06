@@ -180,7 +180,7 @@ def test_admin_resets_someone_elses_password(client):
     assert check_password_hash(db.session.get(User, 2).password, "Reset!234")
 
 
-# deleting-
+# deleting
 
 
 def test_admin_deletes_user_and_their_favourites(client):
