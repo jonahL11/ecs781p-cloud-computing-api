@@ -52,10 +52,10 @@ def find_or_create_paper(data):
     )
     db.session.add(paper)
 
-    # Authors are shared between papers so reuse an author if we already have them.
+    # Authors are shared between papers 
     added = set()
     for order, name in enumerate(data.get("authors", [])):
-        # Two co authors can share a name (e.g. two "Cristiano Ronaldo"s) but the link table can only hold each author once per paper so skip repeats.
+        # Two authors can share a name 
         if name in added:
             continue
         added.add(name)
