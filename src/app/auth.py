@@ -24,8 +24,7 @@ def create_token(user: str) -> str:
     """
     time_now = datetime.now(tz=UTC)
     payload = {
-        "sub": user,  # subject claim
-        # 2 hours of time to use app before requiring new authentication
+        "sub": user,  
         "exp": time_now + timedelta(hours=JWT_EXPIRATION_DELTA_HRS),  # expiration claim
         "iat": time_now,  # creation timestamp claim
     }
@@ -49,8 +48,8 @@ def needs_token(f):
         :param kwargs: **kwargs
         :return: current authenticated user, *args, **kwargs
         """
-        # frontend used authorization HTTP header with bearer token
-        auth_header = request.headers["Authorization"]
+        
+        auth_header = request.headers.get("Authorization")
         if not auth_header:
             return jsonify({"message": "no authorization header"}), 401
         try:
@@ -72,6 +71,8 @@ def needs_token(f):
             return jsonify({"message": "token expired"}), 401
         except jwt.InvalidTokenError:
             return jsonify({"message": "invalid token"}), 401
+        if auth_user is None:
+            return jsonify({"message": "user no longer exists"}), 401
         return f(auth_user, *args, **kwargs)
 
     # needs token needs to return function to call on decoration
@@ -116,11 +117,7 @@ bp_auth = Blueprint("auth", __name__)
 
 @bp_auth.post("/api/signup")
 def post_signup():
-    # When a user wants to signup they need to add their info
-    # username, email, password
-    # We then have to add a new user if all reequirements are met
-    # password strength, email formatting, ... (frontend checks too, but pure API calls circumvent)
-    # frontend expects session token, which is then used in Authorization Header
+
 
     # First step, validate and extract body variables
     try:
@@ -142,7 +139,7 @@ def post_signup():
 
     hashed_password = generate_password_hash(password)
 
-    # write user and catch error if they already exist, i.e. pk constraint fails
+    # write user and catch error if they already exist
     user = User(username=username, email=email, password=hashed_password)
     try:
         db.session.add(user)
@@ -152,9 +149,7 @@ def post_signup():
             error="user already exists",
             details="this email already has an account",
         ), 400
-    # we don't commit transaction yet, as they crucially need a role assigned
-    # they also need an entry in the roles section as a user
-    # for that we need to lookup first the user ID and then also the role id for users
+
     db.session.flush()
     user_id = user.id
     role_id = db.select(Roles.id).where(Roles.role_name == "user").scalar_subquery()
@@ -169,7 +164,7 @@ def post_signup():
 
     db.session.commit()
     token = create_token(str(user_id))
-    # no need to render dashboard template, JS handles that
+   
     return jsonify(
         token=token,
         user={
@@ -203,15 +198,15 @@ def post_login():
     if not check_password_hash(user_hash_password, password):
         return jsonify({"message": "login credentials invalid"}), 401
 
-    # user there and password correct
+    # user and password correct
     user_id = user.id
-    token = create_token(user.id)
+    token = create_token(str(user.id))
 
     return jsonify(
         token=token,
         user={
             "id": user_id,
-            # "username": username,
+         
             "email": email,
         },
     ), 200
