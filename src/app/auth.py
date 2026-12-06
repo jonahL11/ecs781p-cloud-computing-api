@@ -24,8 +24,7 @@ def create_token(user: str) -> str:
     """
     time_now = datetime.now(tz=UTC)
     payload = {
-        "sub": user,  # subject claim
-        # 2 hours of time to use app before requiring new authentication
+        "sub": user,  
         "exp": time_now + timedelta(hours=JWT_EXPIRATION_DELTA_HRS),  # expiration claim
         "iat": time_now,  # creation timestamp claim
     }
@@ -140,7 +139,7 @@ def post_signup():
 
     hashed_password = generate_password_hash(password)
 
-    # write user and catch error if they already exist, i.e. pk constraint fails
+    # write user and catch error if they already exist
     user = User(username=username, email=email, password=hashed_password)
     try:
         db.session.add(user)
@@ -199,7 +198,7 @@ def post_login():
     if not check_password_hash(user_hash_password, password):
         return jsonify({"message": "login credentials invalid"}), 401
 
-    # user there and password correct
+    # user and password correct
     user_id = user.id
     token = create_token(str(user.id))
 
@@ -207,7 +206,7 @@ def post_login():
         token=token,
         user={
             "id": user_id,
-            # "username": username,
+         
             "email": email,
         },
     ), 200
