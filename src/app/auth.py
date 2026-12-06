@@ -10,6 +10,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db
 from .models import Roles, User, UserRoles
+from .utils import taken_by_someone_else
 
 ENCRYPTION_ALGO = "HS256"
 JWT_EXPIRATION_DELTA_HRS = 2
@@ -48,7 +49,7 @@ def needs_token(f):
         :param kwargs: **kwargs
         :return: current authenticated user, *args, **kwargs
         """
-        
+
         auth_header = request.headers.get("Authorization")
         if not auth_header:
             return jsonify({"message": "no authorization header"}), 401
@@ -117,8 +118,6 @@ bp_auth = Blueprint("auth", __name__)
 
 @bp_auth.post("/api/signup")
 def post_signup():
-
-
     # First step, validate and extract body variables
     try:
         body = AuthValidator.model_validate(request.get_json())
@@ -136,20 +135,20 @@ def post_signup():
     email = body.email
 
     # hash password for further use
-
     hashed_password = generate_password_hash(password)
 
     # write user and catch error if they already exist
     user = User(username=username, email=email, password=hashed_password)
-    try:
-        db.session.add(user)
-    except IntegrityError:
-        current_app.logger.error("user already exists during signup")
-        return jsonify(
-            error="user already exists",
-            details="this email already has an account",
-        ), 400
 
+    if taken_by_someone_else(User.username, username, None, on_signup=True):
+        return jsonify(
+            error="That username is already taken.",
+        ), 409
+    if taken_by_someone_else(User.email, email, None, on_signup=True):
+        return jsonify(
+            error="That email is already in use.",
+        ), 409
+    db.session.add(user)
     db.session.flush()
     user_id = user.id
     role_id = db.select(Roles.id).where(Roles.role_name == "user").scalar_subquery()
@@ -160,11 +159,11 @@ def post_signup():
         return jsonify(
             error="user already has a role assignment, contact admin",
             details="contact support/admin",
-        ), 400
+        ), 409
 
     db.session.commit()
     token = create_token(str(user_id))
-   
+
     return jsonify(
         token=token,
         user={

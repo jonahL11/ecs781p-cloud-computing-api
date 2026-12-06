@@ -21,6 +21,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from .auth import needs_token
 from .extensions import db
 from .models import Roles, User, UserFavorites, UserRoles
+from .utils import taken_by_someone_else
 
 bp = Blueprint("users", __name__)
 
@@ -82,14 +83,7 @@ def check_password(password):
     return None
 
 
-def taken_by_someone_else(column, value, user_id):
-    """True if another user already has this username or email."""
-    return User.query.filter(column == value, User.id != user_id).first() is not None
-
-
-
 # Routes
-
 
 
 @bp.get("/api/users")
@@ -135,15 +129,17 @@ def update_user(me, user_id):
     role = data.get("role") or role_of(user)
 
     # Changing your own password needs your current one.
-    # An admin resetting someone else's password doesn't need it. 
-    #400 not 401, the frontend logs you out on 401.
+    # An admin resetting someone else's password doesn't need it.
+    # 400 not 401, the frontend logs you out on 401.
     if password and user_id == me.id:
         if not current_password:
             return error("Please enter your current password.", 400)
         if not check_password_hash(user.password, current_password):
             return error("Your current password is incorrect.", 400)
         if check_password_hash(user.password, password):
-            return error("Your new password must be different from your current one.", 400)
+            return error(
+                "Your new password must be different from your current one.", 400
+            )
 
     problem = (
         check_username(username)
