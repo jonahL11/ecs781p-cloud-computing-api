@@ -25,8 +25,6 @@ def create_app() -> Flask:
     app.logger.setLevel(logging.INFO)
     with app.app_context():
         register_seed_cli()
-
-        # set up database connection
         routes.register_routes(app)
         app.register_blueprint(bp_auth)
         app.register_blueprint(favourites_bp)
