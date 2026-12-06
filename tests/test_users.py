@@ -20,10 +20,10 @@ def login_as(user_id):
     return {"Authorization": f"Bearer {token}"}
 
 ADMIN = login_as(1)
-ALICE = login_as(2)
-BOB = login_as(3)
+DRAKE = login_as(2)
+JOSH = login_as(3)
 
-# hashing is deliberately slow --> do it once rather than in every test
+# hashing is deliberately slow --> do it once instead of every test
 HASHED = generate_password_hash("Password!1")
 
 
@@ -101,7 +101,7 @@ def test_user_sees_own_account(client):
 
 
 def test_user_cannot_see_someone_else(client):
-    assert client.get(URL + "/3", headers=ALICE).status_code == 403
+    assert client.get(URL + "/3", headers=DRAKE).status_code == 403
 
 
 def test_admin_sees_anyone(client):
@@ -122,7 +122,7 @@ def test_user_updates_own_details(client):
 
 
 def test_user_cannot_update_someone_else(client):
-    assert client.put(URL + "/3", json={"username": "hacked"}, headers=ALICE).status_code == 403
+    assert client.put(URL + "/3", json={"username": "hacked"}, headers=DRAKE).status_code == 403
 
 
 def test_user_cannot_make_themselves_admin(client):
@@ -148,7 +148,7 @@ def test_username_taken(client):
 
 
 def test_email_taken(client):
-    r = client.put(URL + "/2", json={"email": "joshexample.com"}, headers=DRAKE)
+    r = client.put(URL + "/2", json={"email": "josh@example.com"}, headers=DRAKE)
     assert r.status_code == 409
 
 
