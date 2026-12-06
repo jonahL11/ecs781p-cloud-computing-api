@@ -85,3 +85,10 @@ variable "enable_admin_seed_job" {
   description = "trigger the seeding process"
   default = true
 }
+
+// Semantic Scholar Information
+variable "semantic-scholar-api-key" {
+  type = string
+  description = "API key for semantic scholar external API"
+  sensitive = true
+}
