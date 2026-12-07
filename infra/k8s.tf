@@ -110,6 +110,16 @@ resource "kubernetes_secret_v1" "admin-seed-credentials" {
   }
 }
 
+resource "kubernetes_secret_v1" "semantic-scholar-api-key" {
+  metadata {
+    name = "${var.app-name}-semantic-scholar-api-key"
+  }
+
+  data = {
+    semantic_scholar_api_key = var.semantic-scholar-api-key
+  }
+}
+
 # This defines a k8s workload, i.e. container(s) that is supposed to run
 # deployment ensures enough/not too many replicas of pods run
 resource "kubernetes_deployment_v1" "app" {
@@ -184,6 +194,15 @@ resource "kubernetes_deployment_v1" "app" {
               secret_key_ref {
                 name = kubernetes_secret_v1.flask-secret-key.metadata[0].name
                 key = "flask-secret-key"
+              }
+            }
+          }
+          env {
+            name = "SEMANTIC_SCHOLAR_API_KEY"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret_v1.semantic-scholar-api-key.metadata[0].name
+                key = "semantic_scholar_api_key"
               }
             }
           }
