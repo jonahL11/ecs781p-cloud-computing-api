@@ -116,6 +116,13 @@ class AuthValidator(BaseModel):
 bp_auth = Blueprint("auth", __name__)
 
 
+def role_name_of(user: User) -> str:
+    """Return the user's role name ("user" or "admin"), or "user" if none is set."""
+    if user.user_roles:
+        return user.user_roles[0].roles.role_name
+    return "user"
+
+
 @bp_auth.post("/api/signup")
 def post_signup():
     # First step, validate and extract body variables
@@ -170,47 +177,60 @@ def post_signup():
             "id": user_id,
             "username": username,
             "email": email,
+            "role": "user",
         },
     ), 201
 
 
-@bp_auth.get("/api/signup")
+@bp_auth.get("/signup")
 def get_signup():
+    """GET /signup - the sign-up page (HTML). The form posts JSON to /api/signup."""
     return render_template("signup.html")
 
 
 @bp_auth.post("/api/login")
 def post_login():
-    json_payload = request.get_json()
-    try:
-        email = json_payload["email"]
-        password = json_payload["password"]
-    except KeyError:
-        return jsonify({"message": "login credentials required"}), 401
+    """
+    POST /api/login - log in with {"email": ..., "password": ...}.
+    200 + token on success, 400 if fields are missing, 401 if wrong.
+    """
+    json_payload = request.get_json(silent=True) or {}
+    email = str(json_payload.get("email") or "").strip()
+    password = json_payload.get("password") or ""
+    if not email or not password:
+        return jsonify(error="email and password are required"), 400
 
-    # get user by email, if not there return early
+    # Same message for "no such user" and "wrong password", so the API
+    # doesn't reveal which emails have accounts.
     user = User.query.filter_by(email=email).first()
-    if not user:
-        return jsonify({"message": "login credentials invalid"}), 401
-    # if password doesnt match return early
-    user_hash_password = user.password
-    if not check_password_hash(user_hash_password, password):
-        return jsonify({"message": "login credentials invalid"}), 401
+    if not user or not check_password_hash(user.password, password):
+        return jsonify(error="Those login details are incorrect"), 401
 
     # user and password correct
-    user_id = user.id
     token = create_token(str(user.id))
 
     return jsonify(
         token=token,
         user={
-            "id": user_id,
-         
-            "email": email,
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "role": role_name_of(user),
         },
     ), 200
 
 
-@bp_auth.get("/api/login")
+@bp_auth.post("/api/logout")
+def post_logout():
+    """
+    POST /api/logout - 204 No Content.
+    JWT tokens aren't stored on the server, so there's nothing to delete here:
+    the browser forgets the token. This exists so logging out is a proper API call.
+    """
+    return "", 204
+
+
+@bp_auth.get("/login")
 def get_login():
+    """GET /login - the log-in page (HTML). The form posts JSON to /api/login."""
     return render_template("login.html")

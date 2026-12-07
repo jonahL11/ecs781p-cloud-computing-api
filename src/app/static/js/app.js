@@ -26,6 +26,20 @@ function renderWhoAmI() {
 }
 renderWhoAmI();
 
+
+// Greeting at the top of the search page: "Good evening, username" plus today's date.
+function renderGreeting() {
+  const hour = new Date().getHours();
+  const partOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+  const name = Session.user()?.username;
+  document.getElementById("greeting").textContent =
+    "Good " + partOfDay + (name ? ", " + name : "");
+  document.getElementById("today").textContent = new Date().toLocaleDateString("en-GB", {
+    weekday: "long", day: "numeric", month: "long",
+  });
+}
+renderGreeting();
+
 document.getElementById("logout-btn").addEventListener("click", async () => {
   // Tell the server to forget the token, but log out locally even if that
   // call fails - the user clicked "Log out" and expects to be logged out.
@@ -184,7 +198,7 @@ async function runSearch(query) {
 
   if (!query) {
     count.textContent = "";
-    showMessage(list, "Type something above to start searching.");
+    showMessage(list, "Type something above and press Enter to search.");
     return;
   }
 
@@ -212,18 +226,21 @@ async function runSearch(query) {
   }
 }
 
-// Wait until the user stops typing for a moment before searching,
-// instead of hitting the API on every single keystroke.
-function debounce(fn, ms = 400) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
-}
-
+// Search only when the user presses Enter, not while they type.
+// Semantic Scholar allows 1 request per second, so searching on every pause
+// in typing quickly hits the rate limit (HTTP 429).
 const searchInput = document.getElementById("search-input");
-searchInput.addEventListener("input", debounce(() => runSearch(searchInput.value.trim())));
+searchInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    runSearch(searchInput.value.trim());
+  }
+});
+// Clearing the box (e.g. the × in a search field) resets the results
+// without calling the API.
+searchInput.addEventListener("input", () => {
+  if (!searchInput.value.trim()) runSearch("");
+});
 
 // ===========================================================================
 // 4. Favourites (My library)
