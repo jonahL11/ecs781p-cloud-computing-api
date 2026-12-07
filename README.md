@@ -41,15 +41,7 @@ Engine (GKE), behind an HTTPS load balancer, with a Cloud SQL (MySQL) database.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    B[Browser<br/>HTML + JavaScript] -- HTTPS --> LB[GKE Ingress<br/>load balancer]
-    LB --> P1[Pod 1<br/>Flask]
-    LB --> P2[Pod 2<br/>Flask]
-    LB -.autoscaled.-> P3[Pod 3-4<br/>Flask]
-    P1 & P2 & P3 -- Cloud SQL Proxy --> DB[(Cloud SQL<br/>MySQL)]
-    P1 & P2 & P3 -- REST --> S2[Semantic Scholar API]
-```
+![Architecture Diagram](assets/images/architecture-paper-query.png)
 
 The server sends **HTML pages** (`/`, `/login`, `/signup`, `/dashboard`) as empty shells. JavaScript
 in the browser then calls the **JSON API** (everything under `/api`) to log in, search and load data.
