@@ -198,7 +198,7 @@ async function runSearch(query) {
 
   if (!query) {
     count.textContent = "";
-    showMessage(list, "Type something above to start searching.");
+    showMessage(list, "Type something above and press Enter to search.");
     return;
   }
 
@@ -226,18 +226,21 @@ async function runSearch(query) {
   }
 }
 
-// Wait until the user stops typing for a moment before searching,
-// instead of hitting the API on every single keystroke.
-function debounce(fn, ms = 400) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
-}
-
+// Search only when the user presses Enter, not while they type.
+// Semantic Scholar allows 1 request per second, so searching on every pause
+// in typing quickly hits the rate limit (HTTP 429).
 const searchInput = document.getElementById("search-input");
-searchInput.addEventListener("input", debounce(() => runSearch(searchInput.value.trim())));
+searchInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    runSearch(searchInput.value.trim());
+  }
+});
+// Clearing the box (e.g. the × in a search field) resets the results
+// without calling the API.
+searchInput.addEventListener("input", () => {
+  if (!searchInput.value.trim()) runSearch("");
+});
 
 // ===========================================================================
 // 4. Favourites (My library)
