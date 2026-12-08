@@ -287,6 +287,9 @@ The next step is deployment of the computational resources to run the app, using
 3.  Now you need to initialize the terraform project to download all providers.
 
     ```bash
+    # move into infra folder
+    cd infra/
+    # initialize terraform from here
     terraform init
     ```
 
@@ -301,6 +304,8 @@ The next step is deployment of the computational resources to run the app, using
     ```bash
     terraform plan -out plan.tfplan -var-file=secret.tfvars
     ```
+
+    When executing too quickly after step 4), some API statuses aren't refreshed in GCP. Retry after a few moments/2-3 times when running into issues.
 
 6.  Now apply the FULL plan
 
