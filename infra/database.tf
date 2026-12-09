@@ -8,7 +8,7 @@ terraform {
 }
 resource "google_sql_database_instance" "db_instance" {
   project = var.project-id
-  name             = "db-mysql-${var.project-id}"
+  name             = "db-mysql-${var.project-id}-demo"
   region           = var.deployment-region
   database_version = var.db-version
   //root_password    = var.db-password
