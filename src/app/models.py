@@ -38,7 +38,6 @@ class Roles(db.Model):
     Related to UserRoles
     """
 
-    # TODO We need a way to initialise all roles we want to have, user, admin etc.
     __tablename__ = "roles"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     role_name: Mapped[str] = mapped_column(db.String(255), unique=True, nullable=False)
